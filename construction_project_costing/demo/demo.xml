@@ -1,0 +1,287 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Demo data. Every company, person and project here is made up. Rates are
+    rough Lahore 2026 figures in PKR, for the demo only. Demo logins
+    (storekeeper, engineer, manager, sales) use the login as the password and
+    exist only in a demo database.
+-->
+<odoo>
+    <!-- People -->
+    <record id="demo_user_storekeeper" model="res.users">
+        <field name="name">Bilal Ahmed (demo)</field>
+        <field name="login">storekeeper</field>
+        <field name="password">storekeeper</field>
+        <field name="groups_id" eval="[(6, 0, [ref('group_construction_user')])]"/>
+    </record>
+    <record id="demo_user_engineer" model="res.users">
+        <field name="name">Hamza Iqbal (demo)</field>
+        <field name="login">engineer</field>
+        <field name="password">engineer</field>
+        <field name="groups_id" eval="[(6, 0, [ref('group_construction_engineer')])]"/>
+    </record>
+    <record id="demo_user_manager" model="res.users">
+        <field name="name">Sadia Malik (demo)</field>
+        <field name="login">manager</field>
+        <field name="password">manager</field>
+        <field name="groups_id" eval="[(6, 0, [ref('group_construction_manager')])]"/>
+    </record>
+    <record id="demo_user_sales" model="res.users">
+        <field name="name">Nida Raza (demo)</field>
+        <field name="login">sales</field>
+        <field name="password">sales</field>
+        <field name="groups_id" eval="[(6, 0, [ref('group_property_sales')])]"/>
+    </record>
+
+    <record id="demo_partner_developer" model="res.partner">
+        <field name="name">Canal View Developers (demo)</field>
+        <field name="is_company" eval="True"/>
+        <field name="city">Lahore</field>
+    </record>
+    <record id="demo_partner_buyer1" model="res.partner">
+        <field name="name">Usman Tariq (demo)</field>
+        <field name="city">Lahore</field>
+    </record>
+    <record id="demo_partner_buyer2" model="res.partner">
+        <field name="name">Ayesha Siddiqui (demo)</field>
+        <field name="city">Lahore</field>
+    </record>
+
+    <!-- Projects -->
+    <record id="demo_project_cvr" model="construction.project">
+        <field name="name">Canal View Residency, Block B</field>
+        <field name="code">CVR-B</field>
+        <field name="partner_id" ref="demo_partner_developer"/>
+        <field name="site_address">Canal Road, Lahore</field>
+        <field name="manager_id" ref="demo_user_manager"/>
+        <field name="site_engineer_ids" eval="[(6, 0, [ref('demo_user_engineer')])]"/>
+        <field name="member_ids" eval="[(6, 0, [ref('demo_user_storekeeper')])]"/>
+        <field name="state">in_progress</field>
+        <field name="date_start" eval="(DateTime.today() - relativedelta(months=7)).strftime('%Y-%m-%d')"/>
+        <field name="date_end" eval="(DateTime.today() + relativedelta(months=17)).strftime('%Y-%m-%d')"/>
+    </record>
+    <record id="demo_project_rrp" model="construction.project">
+        <field name="name">Raiwind Road Commercial Plaza</field>
+        <field name="code">RRP</field>
+        <field name="site_address">Raiwind Road, Lahore</field>
+        <field name="manager_id" ref="demo_user_manager"/>
+        <field name="state">planning</field>
+        <field name="date_start" eval="(DateTime.today() + relativedelta(months=2)).strftime('%Y-%m-%d')"/>
+    </record>
+
+    <!-- Bill of quantities, Canal View Residency -->
+    <record id="boq_cvr_11" model="construction.boq.line">
+        <field name="project_id" ref="demo_project_cvr"/><field name="sequence">1</field>
+        <field name="code">1.1</field><field name="name">Excavation in all kinds of soil</field>
+        <field name="category">civil</field><field name="uom_id" ref="uom.product_uom_cubic_meter"/>
+        <field name="quantity">1800</field><field name="rate">650</field>
+    </record>
+    <record id="boq_cvr_12" model="construction.boq.line">
+        <field name="project_id" ref="demo_project_cvr"/><field name="sequence">2</field>
+        <field name="code">1.2</field><field name="name">Plain cement concrete 1:4:8 under foundations</field>
+        <field name="category">civil</field><field name="uom_id" ref="uom.product_uom_cubic_meter"/>
+        <field name="quantity">120</field><field name="rate">18500</field>
+    </record>
+    <record id="boq_cvr_21" model="construction.boq.line">
+        <field name="project_id" ref="demo_project_cvr"/><field name="sequence">3</field>
+        <field name="code">2.1</field><field name="name">Reinforced concrete 1:2:4 in columns, beams and slabs</field>
+        <field name="category">structural</field><field name="uom_id" ref="uom.product_uom_cubic_meter"/>
+        <field name="quantity">950</field><field name="rate">32000</field>
+    </record>
+    <record id="boq_cvr_22" model="construction.boq.line">
+        <field name="project_id" ref="demo_project_cvr"/><field name="sequence">4</field>
+        <field name="code">2.2</field><field name="name">Steel reinforcement Grade 60, cut, bent and fixed</field>
+        <field name="category">structural</field><field name="uom_id" ref="uom.product_uom_ton"/>
+        <field name="quantity">115</field><field name="rate">285000</field>
+    </record>
+    <record id="boq_cvr_31" model="construction.boq.line">
+        <field name="project_id" ref="demo_project_cvr"/><field name="sequence">5</field>
+        <field name="code">3.1</field><field name="name">Brick masonry in cement sand mortar 1:6</field>
+        <field name="category">civil</field><field name="uom_id" ref="uom.product_uom_cubic_meter"/>
+        <field name="quantity">1400</field><field name="rate">21000</field>
+    </record>
+    <record id="boq_cvr_41" model="construction.boq.line">
+        <field name="project_id" ref="demo_project_cvr"/><field name="sequence">6</field>
+        <field name="code">4.1</field><field name="name">Cement plaster 1:4, 12 mm thick</field>
+        <field name="category">finishing</field><field name="uom_id" ref="uom.uom_square_meter"/>
+        <field name="quantity">9500</field><field name="rate">950</field>
+    </record>
+    <record id="boq_cvr_42" model="construction.boq.line">
+        <field name="project_id" ref="demo_project_cvr"/><field name="sequence">7</field>
+        <field name="code">4.2</field><field name="name">Porcelain floor tiles 600 x 600</field>
+        <field name="category">finishing</field><field name="uom_id" ref="uom.uom_square_meter"/>
+        <field name="quantity">3800</field><field name="rate">4200</field>
+    </record>
+    <record id="boq_cvr_51" model="construction.boq.line">
+        <field name="project_id" ref="demo_project_cvr"/><field name="sequence">8</field>
+        <field name="code">5.1</field><field name="name">Electrical wiring and distribution board, per apartment</field>
+        <field name="category">mep</field><field name="uom_id" ref="uom.product_uom_unit"/>
+        <field name="quantity">48</field><field name="rate">185000</field>
+    </record>
+    <record id="boq_cvr_52" model="construction.boq.line">
+        <field name="project_id" ref="demo_project_cvr"/><field name="sequence">9</field>
+        <field name="code">5.2</field><field name="name">Plumbing and sanitary fittings, per apartment</field>
+        <field name="category">mep</field><field name="uom_id" ref="uom.product_uom_unit"/>
+        <field name="quantity">48</field><field name="rate">160000</field>
+    </record>
+    <record id="boq_cvr_61" model="construction.boq.line">
+        <field name="project_id" ref="demo_project_cvr"/><field name="sequence">10</field>
+        <field name="code">6.1</field><field name="name">External paving with tuff tiles</field>
+        <field name="category">external</field><field name="uom_id" ref="uom.uom_square_meter"/>
+        <field name="quantity">1200</field><field name="rate">2300</field>
+    </record>
+
+    <!-- Bill of quantities, Raiwind Road Plaza (planning, nothing spent yet) -->
+    <record id="boq_rrp_11" model="construction.boq.line">
+        <field name="project_id" ref="demo_project_rrp"/><field name="code">1.1</field>
+        <field name="name">Excavation for basement</field><field name="category">civil</field>
+        <field name="uom_id" ref="uom.product_uom_cubic_meter"/><field name="quantity">6500</field><field name="rate">700</field>
+    </record>
+    <record id="boq_rrp_21" model="construction.boq.line">
+        <field name="project_id" ref="demo_project_rrp"/><field name="code">2.1</field>
+        <field name="name">Reinforced concrete raft foundation</field><field name="category">structural</field>
+        <field name="uom_id" ref="uom.product_uom_cubic_meter"/><field name="quantity">1400</field><field name="rate">33500</field>
+    </record>
+    <record id="boq_rrp_22" model="construction.boq.line">
+        <field name="project_id" ref="demo_project_rrp"/><field name="code">2.2</field>
+        <field name="name">Steel reinforcement Grade 60</field><field name="category">structural</field>
+        <field name="uom_id" ref="uom.product_uom_ton"/><field name="quantity">210</field><field name="rate">288000</field>
+    </record>
+
+    <!-- Requisitions: created as drafts (lines can only be added to drafts), then moved on. -->
+    <record id="demo_req_steel" model="construction.material.requisition">
+        <field name="project_id" ref="demo_project_cvr"/>
+        <field name="requested_by" ref="demo_user_storekeeper"/>
+        <field name="date_request" eval="(DateTime.today() - relativedelta(months=5)).strftime('%Y-%m-%d')"/>
+        <field name="line_ids" eval="[(0, 0, {'boq_line_id': ref('boq_cvr_22'), 'description': 'Grade 60 rebar, 12 to 25 mm', 'quantity': 40, 'unit_cost': 289000})]"/>
+    </record>
+    <record id="demo_req_concrete" model="construction.material.requisition">
+        <field name="project_id" ref="demo_project_cvr"/>
+        <field name="requested_by" ref="demo_user_storekeeper"/>
+        <field name="date_request" eval="(DateTime.today() - relativedelta(months=4)).strftime('%Y-%m-%d')"/>
+        <field name="line_ids" eval="[(0, 0, {'boq_line_id': ref('boq_cvr_21'), 'description': 'Ready-mix concrete for ground and first floor slabs', 'quantity': 380, 'unit_cost': 31500})]"/>
+    </record>
+    <record id="demo_req_excavation" model="construction.material.requisition">
+        <field name="project_id" ref="demo_project_cvr"/>
+        <field name="requested_by" ref="demo_user_storekeeper"/>
+        <field name="date_request" eval="(DateTime.today() - relativedelta(months=6)).strftime('%Y-%m-%d')"/>
+        <field name="note">Rock at 2 m on the east side; extra excavation needed.</field>
+        <field name="line_ids" eval="[(0, 0, {'boq_line_id': ref('boq_cvr_11'), 'description': 'Excavation including extra on the east side', 'quantity': 1900, 'unit_cost': 650})]"/>
+    </record>
+    <record id="demo_req_bricks" model="construction.material.requisition">
+        <field name="project_id" ref="demo_project_cvr"/>
+        <field name="requested_by" ref="demo_user_storekeeper"/>
+        <field name="date_request" eval="(DateTime.today() - relativedelta(months=2)).strftime('%Y-%m-%d')"/>
+        <field name="line_ids" eval="[(0, 0, {'boq_line_id': ref('boq_cvr_31'), 'description': 'First-class bricks and mortar, floors 1 to 3', 'quantity': 500, 'unit_cost': 21500})]"/>
+    </record>
+    <record id="demo_req_plaster" model="construction.material.requisition">
+        <field name="project_id" ref="demo_project_cvr"/>
+        <field name="requested_by" ref="demo_user_storekeeper"/>
+        <field name="date_required" eval="(DateTime.today() + relativedelta(days=10)).strftime('%Y-%m-%d')"/>
+        <field name="line_ids" eval="[(0, 0, {'boq_line_id': ref('boq_cvr_41'), 'description': 'Cement and sand for internal plaster, floor 1', 'quantity': 2200, 'unit_cost': 950})]"/>
+    </record>
+    <record id="demo_req_tiles" model="construction.material.requisition">
+        <field name="project_id" ref="demo_project_cvr"/>
+        <field name="requested_by" ref="demo_user_storekeeper"/>
+        <field name="date_required" eval="(DateTime.today() + relativedelta(days=21)).strftime('%Y-%m-%d')"/>
+        <field name="line_ids" eval="[(0, 0, {'boq_line_id': ref('boq_cvr_42'), 'description': 'Porcelain tiles, show apartment B-101', 'quantity': 140, 'unit_cost': 4350})]"/>
+    </record>
+    <record id="demo_req_wiring" model="construction.material.requisition">
+        <field name="project_id" ref="demo_project_cvr"/>
+        <field name="requested_by" ref="demo_user_storekeeper"/>
+        <field name="line_ids" eval="[(0, 0, {'boq_line_id': ref('boq_cvr_51'), 'description': 'Wiring and DBs, floor 1 apartments', 'quantity': 8, 'unit_cost': 185000})]"/>
+    </record>
+    <record id="demo_req_paving" model="construction.material.requisition">
+        <field name="project_id" ref="demo_project_cvr"/>
+        <field name="requested_by" ref="demo_user_storekeeper"/>
+        <field name="reject_reason">Paving waits until the boundary wall is done.</field>
+        <field name="line_ids" eval="[(0, 0, {'boq_line_id': ref('boq_cvr_61'), 'description': 'Tuff tiles for the entrance', 'quantity': 300, 'unit_cost': 2300})]"/>
+    </record>
+
+    <!-- Statuses, set directly as demo history. Real users go through the approval buttons. -->
+    <record id="demo_req_steel" model="construction.material.requisition">
+        <field name="state">approved</field>
+        <field name="engineer_approver_id" ref="demo_user_engineer"/>
+        <field name="manager_approver_id" ref="demo_user_manager"/>
+    </record>
+    <record id="demo_req_concrete" model="construction.material.requisition">
+        <field name="state">approved</field>
+        <field name="engineer_approver_id" ref="demo_user_engineer"/>
+        <field name="manager_approver_id" ref="demo_user_manager"/>
+    </record>
+    <record id="demo_req_excavation" model="construction.material.requisition">
+        <field name="state">approved</field>
+        <field name="engineer_approver_id" ref="demo_user_engineer"/>
+        <field name="manager_approver_id" ref="demo_user_manager"/>
+    </record>
+    <record id="demo_req_bricks" model="construction.material.requisition">
+        <field name="state">approved</field>
+        <field name="engineer_approver_id" ref="demo_user_engineer"/>
+        <field name="manager_approver_id" ref="demo_user_manager"/>
+    </record>
+    <record id="demo_req_plaster" model="construction.material.requisition">
+        <field name="state">submitted</field>
+    </record>
+    <record id="demo_req_tiles" model="construction.material.requisition">
+        <field name="state">engineer_approved</field>
+        <field name="engineer_approver_id" ref="demo_user_engineer"/>
+    </record>
+    <record id="demo_req_paving" model="construction.material.requisition">
+        <field name="state">rejected</field>
+    </record>
+
+    <!-- Property units, Canal View Residency -->
+    <record id="unit_b101" model="construction.property.unit">
+        <field name="name">B-101</field><field name="project_id" ref="demo_project_cvr"/>
+        <field name="unit_type">apartment</field><field name="floor">1</field>
+        <field name="area_sqft">1250</field><field name="price">18500000</field>
+    </record>
+    <record id="unit_b102" model="construction.property.unit">
+        <field name="name">B-102</field><field name="project_id" ref="demo_project_cvr"/>
+        <field name="unit_type">apartment</field><field name="floor">1</field>
+        <field name="area_sqft">1650</field><field name="price">24000000</field>
+    </record>
+    <record id="unit_b201" model="construction.property.unit">
+        <field name="name">B-201</field><field name="project_id" ref="demo_project_cvr"/>
+        <field name="unit_type">apartment</field><field name="floor">2</field>
+        <field name="area_sqft">1250</field><field name="price">18900000</field>
+    </record>
+    <record id="unit_b202" model="construction.property.unit">
+        <field name="name">B-202</field><field name="project_id" ref="demo_project_cvr"/>
+        <field name="unit_type">apartment</field><field name="floor">2</field>
+        <field name="area_sqft">1650</field><field name="price">24500000</field>
+    </record>
+    <record id="unit_bg01" model="construction.property.unit">
+        <field name="name">B-G01</field><field name="project_id" ref="demo_project_cvr"/>
+        <field name="unit_type">shop</field><field name="floor">Ground</field>
+        <field name="area_sqft">420</field><field name="price">16000000</field>
+    </record>
+
+    <!-- Bookings: B-102 monthly (some instalments late), B-G01 quarterly (up to date). -->
+    <record id="booking_b102" model="construction.property.booking">
+        <field name="unit_id" ref="unit_b102"/>
+        <field name="customer_id" ref="demo_partner_buyer1"/>
+        <field name="user_id" ref="demo_user_sales"/>
+        <field name="booking_date" eval="(DateTime.today() - relativedelta(months=6, days=3)).strftime('%Y-%m-%d')"/>
+        <field name="price">24000000</field>
+        <field name="down_payment_pct">20</field>
+        <field name="instalment_count">24</field>
+        <field name="frequency">monthly</field>
+    </record>
+    <function model="construction.property.booking" name="action_confirm" eval="[[ref('booking_b102')]]"/>
+    <function model="construction.property.booking" name="_demo_mark_paid" eval="[[ref('booking_b102')], 4]"/>
+
+    <record id="booking_bg01" model="construction.property.booking">
+        <field name="unit_id" ref="unit_bg01"/>
+        <field name="customer_id" ref="demo_partner_buyer2"/>
+        <field name="user_id" ref="demo_user_sales"/>
+        <field name="booking_date" eval="(DateTime.today() - relativedelta(months=2)).strftime('%Y-%m-%d')"/>
+        <field name="price">16000000</field>
+        <field name="down_payment_pct">25</field>
+        <field name="instalment_count">8</field>
+        <field name="frequency">quarterly</field>
+    </record>
+    <function model="construction.property.booking" name="action_confirm" eval="[[ref('booking_bg01')]]"/>
+    <function model="construction.property.booking" name="_demo_mark_paid" eval="[[ref('booking_bg01')], 1]"/>
+
+    <function model="construction.property.instalment" name="_cron_flag_overdue"/>
+</odoo>
