@@ -5,7 +5,16 @@
     (storekeeper, engineer, manager, sales) use the login as the password and
     exist only in a demo database.
 -->
-<odoo>
+<odoo noupdate="1">
+    <!-- The demo company works in Pakistani rupees, without paisa. -->
+    <record id="base.PKR" model="res.currency">
+        <field name="active" eval="True"/>
+        <field name="rounding">1.0</field>
+    </record>
+    <record id="base.main_company" model="res.company">
+        <field name="currency_id" ref="base.PKR"/>
+    </record>
+
     <!-- People -->
     <record id="demo_user_storekeeper" model="res.users">
         <field name="name">Bilal Ahmed (demo)</field>

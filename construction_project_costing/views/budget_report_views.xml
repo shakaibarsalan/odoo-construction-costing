@@ -17,7 +17,7 @@
         <field name="name">construction.budget.report.graph</field>
         <field name="model">construction.budget.report</field>
         <field name="arch" type="xml">
-            <graph string="Budget vs actual" type="bar" sample="1">
+            <graph string="Budget vs actual" type="bar" stacked="False" sample="1">
                 <field name="project_id"/>
                 <field name="kind"/>
                 <field name="amount" type="measure" string="Amount (PKR)"/>

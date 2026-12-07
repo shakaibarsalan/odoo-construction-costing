@@ -33,7 +33,7 @@ class TestProperty(ConstructionCase):
         self.assertEqual(len(amounts), 8)  # down payment + 7
         self.assertAlmostEqual(sum(amounts), 10_000_001, places=2)
         self.assertEqual(b.instalment_ids[0].name, "Down payment")
-        self.assertAlmostEqual(b.instalment_ids[0].amount, 2_000_000.2, places=2)
+        self.assertEqual(b.instalment_ids[0].amount, b.currency_id.round(10_000_001 * 0.2))
 
     def test_monthly_and_quarterly_due_dates(self):
         start = fields.Date.from_string("2026-01-31")
