@@ -19,24 +19,28 @@
     <record id="demo_user_storekeeper" model="res.users">
         <field name="name">Bilal Ahmed (demo)</field>
         <field name="login">storekeeper</field>
+        <field name="email">bilal.storekeeper@example.com</field>
         <field name="password">storekeeper</field>
         <field name="groups_id" eval="[(6, 0, [ref('group_construction_user')])]"/>
     </record>
     <record id="demo_user_engineer" model="res.users">
         <field name="name">Hamza Iqbal (demo)</field>
         <field name="login">engineer</field>
+        <field name="email">hamza.engineer@example.com</field>
         <field name="password">engineer</field>
         <field name="groups_id" eval="[(6, 0, [ref('group_construction_engineer')])]"/>
     </record>
     <record id="demo_user_manager" model="res.users">
         <field name="name">Sadia Malik (demo)</field>
         <field name="login">manager</field>
+        <field name="email">sadia.manager@example.com</field>
         <field name="password">manager</field>
         <field name="groups_id" eval="[(6, 0, [ref('group_construction_manager')])]"/>
     </record>
     <record id="demo_user_sales" model="res.users">
         <field name="name">Nida Raza (demo)</field>
         <field name="login">sales</field>
+        <field name="email">nida.sales@example.com</field>
         <field name="password">sales</field>
         <field name="groups_id" eval="[(6, 0, [ref('group_property_sales')])]"/>
     </record>

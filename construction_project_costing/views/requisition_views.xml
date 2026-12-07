@@ -66,7 +66,7 @@
                                     <field name="uom_id"/>
                                     <field name="currency_id" column_invisible="True"/>
                                     <field name="unit_cost"/>
-                                    <field name="subtotal" sum="Total"/>
+                                    <field name="subtotal"/>
                                 </tree>
                             </field>
                             <group class="oe_subtotal_footer">
