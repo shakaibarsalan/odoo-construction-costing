@@ -1,0 +1,52 @@
+name: Odoo tests
+
+# Installs the module into a fresh Odoo 17 Community database and runs its
+# tests, once with demo data and once without. Also runs Odoo's own
+# translation-export test, which fails if a _() call can't be extracted.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  odoo17:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgres:16
+        env:
+          POSTGRES_USER: odoo
+          POSTGRES_PASSWORD: odoo
+          POSTGRES_DB: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U odoo" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Pull Odoo 17
+        run: docker pull odoo:17.0
+
+      - name: Install with demo data and run the tests
+        run: |
+          set -o pipefail
+          docker run --rm --network host -e HOST=127.0.0.1 -e USER=odoo -e PASSWORD=odoo \
+            -v "$PWD:/mnt/extra-addons:ro" odoo:17.0 \
+            odoo -d ci_demo -i construction_project_costing --test-enable \
+            --test-tags /construction_project_costing,/base:TestTranslationExport \
+            --stop-after-init --log-level=test --http-port=8070 2>&1 | tee demo.log
+          grep -q "0 failed, 0 error(s)" demo.log
+
+      - name: Install without demo data and run the tests
+        run: |
+          set -o pipefail
+          docker run --rm --network host -e HOST=127.0.0.1 -e USER=odoo -e PASSWORD=odoo \
+            -v "$PWD:/mnt/extra-addons:ro" odoo:17.0 \
+            odoo -d ci_nodemo -i construction_project_costing --without-demo=all --test-enable \
+            --test-tags /construction_project_costing \
+            --stop-after-init --log-level=test --http-port=8070 2>&1 | tee nodemo.log
+          grep -q "0 failed, 0 error(s)" nodemo.log
