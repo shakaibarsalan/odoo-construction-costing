@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        Site staff, engineers and managers only see projects they are on, and
+        everything that hangs off those projects. Administrators see everything.
+        Rules for different groups are OR-ed, so the admin rule opens it all up.
+    -->
+    <record id="rule_project_team" model="ir.rule">
+        <field name="name">Construction projects: own team only</field>
+        <field name="model_id" ref="model_construction_project"/>
+        <field name="groups" eval="[(4, ref('group_construction_user'))]"/>
+        <field name="domain_force">['|', '|', ('member_ids', 'in', user.id), ('site_engineer_ids', 'in', user.id), ('manager_id', '=', user.id)]</field>
+    </record>
+    <record id="rule_project_admin" model="ir.rule">
+        <field name="name">Construction projects: administrators see all</field>
+        <field name="model_id" ref="model_construction_project"/>
+        <field name="groups" eval="[(4, ref('group_construction_admin')), (4, ref('group_property_sales'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+
+    <record id="rule_boq_team" model="ir.rule">
+        <field name="name">BOQ lines: own projects only</field>
+        <field name="model_id" ref="model_construction_boq_line"/>
+        <field name="groups" eval="[(4, ref('group_construction_user'))]"/>
+        <field name="domain_force">['|', '|', ('project_id.member_ids', 'in', user.id), ('project_id.site_engineer_ids', 'in', user.id), ('project_id.manager_id', '=', user.id)]</field>
+    </record>
+    <record id="rule_boq_admin" model="ir.rule">
+        <field name="name">BOQ lines: administrators see all</field>
+        <field name="model_id" ref="model_construction_boq_line"/>
+        <field name="groups" eval="[(4, ref('group_construction_admin'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+
+    <record id="rule_requisition_team" model="ir.rule">
+        <field name="name">Requisitions: own projects only</field>
+        <field name="model_id" ref="model_construction_material_requisition"/>
+        <field name="groups" eval="[(4, ref('group_construction_user'))]"/>
+        <field name="domain_force">['|', '|', ('project_id.member_ids', 'in', user.id), ('project_id.site_engineer_ids', 'in', user.id), ('project_id.manager_id', '=', user.id)]</field>
+    </record>
+    <record id="rule_requisition_admin" model="ir.rule">
+        <field name="name">Requisitions: administrators see all</field>
+        <field name="model_id" ref="model_construction_material_requisition"/>
+        <field name="groups" eval="[(4, ref('group_construction_admin'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+
+    <record id="rule_requisition_line_team" model="ir.rule">
+        <field name="name">Requisition lines: own projects only</field>
+        <field name="model_id" ref="model_construction_requisition_line"/>
+        <field name="groups" eval="[(4, ref('group_construction_user'))]"/>
+        <field name="domain_force">['|', '|', ('project_id.member_ids', 'in', user.id), ('project_id.site_engineer_ids', 'in', user.id), ('project_id.manager_id', '=', user.id)]</field>
+    </record>
+    <record id="rule_requisition_line_admin" model="ir.rule">
+        <field name="name">Requisition lines: administrators see all</field>
+        <field name="model_id" ref="model_construction_requisition_line"/>
+        <field name="groups" eval="[(4, ref('group_construction_admin'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+
+    <record id="rule_budget_report_team" model="ir.rule">
+        <field name="name">Budget report: own projects only</field>
+        <field name="model_id" ref="model_construction_budget_report"/>
+        <field name="groups" eval="[(4, ref('group_construction_user'))]"/>
+        <field name="domain_force">['|', '|', ('project_id.member_ids', 'in', user.id), ('project_id.site_engineer_ids', 'in', user.id), ('project_id.manager_id', '=', user.id)]</field>
+    </record>
+    <record id="rule_budget_report_admin" model="ir.rule">
+        <field name="name">Budget report: administrators see all</field>
+        <field name="model_id" ref="model_construction_budget_report"/>
+        <field name="groups" eval="[(4, ref('group_construction_admin'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+
+    <!-- Multi-company: everything follows the project's company. -->
+    <record id="rule_project_company" model="ir.rule">
+        <field name="name">Construction projects: allowed companies</field>
+        <field name="model_id" ref="model_construction_project"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>

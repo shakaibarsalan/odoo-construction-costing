@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="module_category_construction" model="ir.module.category">
+        <field name="name">Construction</field>
+        <field name="sequence">40</field>
+    </record>
+    <record id="module_category_real_estate" model="ir.module.category">
+        <field name="name">Real Estate</field>
+        <field name="sequence">41</field>
+    </record>
+
+    <!-- Real estate: one role, its own category. -->
+    <record id="group_property_sales" model="res.groups">
+        <field name="name">Sales and recovery</field>
+        <field name="category_id" ref="module_category_real_estate"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="comment">Books units, keeps instalment schedules and follows up overdue payments.</field>
+    </record>
+
+    <!-- Construction: each role implies the one before it, so the user form shows one dropdown. -->
+    <record id="group_construction_user" model="res.groups">
+        <field name="name">Site staff</field>
+        <field name="category_id" ref="module_category_construction"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="comment">Raises material requisitions on the projects they are on.</field>
+    </record>
+    <record id="group_construction_engineer" model="res.groups">
+        <field name="name">Site engineer</field>
+        <field name="category_id" ref="module_category_construction"/>
+        <field name="implied_ids" eval="[(4, ref('group_construction_user'))]"/>
+        <field name="comment">Gives the first approval on requisitions for their projects.</field>
+    </record>
+    <record id="group_construction_manager" model="res.groups">
+        <field name="name">Project manager</field>
+        <field name="category_id" ref="module_category_construction"/>
+        <field name="implied_ids" eval="[(4, ref('group_construction_engineer'))]"/>
+        <field name="comment">Gives the final approval and keeps the BOQ of the projects they manage.</field>
+    </record>
+    <record id="group_construction_admin" model="res.groups">
+        <field name="name">Administrator</field>
+        <field name="category_id" ref="module_category_construction"/>
+        <field name="implied_ids" eval="[(4, ref('group_construction_manager')), (4, ref('group_property_sales'))]"/>
+        <field name="users" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+    </record>
+</odoo>

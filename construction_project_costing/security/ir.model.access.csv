@@ -1,0 +1,17 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_project_user,project user,model_construction_project,group_construction_user,1,0,0,0
+access_project_manager,project manager,model_construction_project,group_construction_manager,1,1,1,0
+access_project_admin,project admin,model_construction_project,group_construction_admin,1,1,1,1
+access_project_sales,project sales,model_construction_project,group_property_sales,1,0,0,0
+access_boq_user,boq user,model_construction_boq_line,group_construction_user,1,0,0,0
+access_boq_manager,boq manager,model_construction_boq_line,group_construction_manager,1,1,1,1
+access_requisition_user,requisition user,model_construction_material_requisition,group_construction_user,1,1,1,1
+access_requisition_line_user,requisition line user,model_construction_requisition_line,group_construction_user,1,1,1,1
+access_budget_report_user,budget report user,model_construction_budget_report,group_construction_user,1,0,0,0
+access_unit_sales,unit sales,model_construction_property_unit,group_property_sales,1,1,1,0
+access_unit_admin,unit admin,model_construction_property_unit,group_construction_admin,1,1,1,1
+access_unit_manager,unit manager,model_construction_property_unit,group_construction_manager,1,0,0,0
+access_booking_sales,booking sales,model_construction_property_booking,group_property_sales,1,1,1,0
+access_booking_admin,booking admin,model_construction_property_booking,group_construction_admin,1,1,1,1
+access_instalment_sales,instalment sales,model_construction_property_instalment,group_property_sales,1,1,1,0
+access_instalment_admin,instalment admin,model_construction_property_instalment,group_construction_admin,1,1,1,1

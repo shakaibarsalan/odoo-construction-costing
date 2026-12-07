@@ -1,0 +1,26 @@
+{
+    "name": "Construction Project Costing",
+    "summary": "BOQ budgets, two-step material requisitions, budget vs actual, "
+    "and property bookings with instalment schedules",
+    "version": "17.0.1.0.0",
+    "category": "Project",
+    "author": "Muhammad Shakaib Arsalan",
+    "website": "https://github.com/shakaibarsalan/odoo-construction-costing",
+    "license": "LGPL-3",
+    "depends": ["base", "mail", "uom"],
+    "data": [
+        "security/groups.xml",
+        "security/ir.model.access.csv",
+        "security/rules.xml",
+        "data/sequences.xml",
+        "data/cron.xml",
+        "views/project_views.xml",
+        "views/requisition_views.xml",
+        "views/budget_report_views.xml",
+        "views/property_views.xml",
+        "views/menus.xml",
+    ],
+    "demo": ["demo/demo.xml"],
+    "application": True,
+    "installable": True,
+}

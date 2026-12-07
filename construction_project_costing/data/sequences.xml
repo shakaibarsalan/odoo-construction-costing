@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="seq_material_requisition" model="ir.sequence">
+        <field name="name">Material requisition</field>
+        <field name="code">construction.material.requisition</field>
+        <field name="prefix">MR/%(year)s/</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_property_booking" model="ir.sequence">
+        <field name="name">Property booking</field>
+        <field name="code">construction.property.booking</field>
+        <field name="prefix">BK/%(year)s/</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+</odoo>
