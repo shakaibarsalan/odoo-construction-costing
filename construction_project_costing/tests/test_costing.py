@@ -34,6 +34,12 @@ class TestCosting(ConstructionCase):
         by_kind = {t["kind"]: t["amount"] for t in totals}
         self.assertEqual(by_kind["budget"], 5_800_000)
         self.assertEqual(by_kind["actual"], 1_240_000 + 290_000)
+        # The pivot measures sum to the same numbers without grouping by kind.
+        [row] = Report.read_group([("project_id", "=", self.project.id)],
+                                  ["budget_amount:sum", "actual_amount:sum", "variance:sum"], [])
+        self.assertEqual(row["budget_amount"], 5_800_000)
+        self.assertEqual(row["actual_amount"], 1_530_000)
+        self.assertEqual(row["variance"], 5_800_000 - 1_530_000)
 
     def test_overrun_is_flagged_and_logged_but_not_blocked(self):
         req = self.make_requisition([(self.steel, 11, 280000)])  # 3.08M against a 2.8M line

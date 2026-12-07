@@ -90,7 +90,7 @@ class ConstructionProject(models.Model):
         self.ensure_one()
         action = self.env["ir.actions.act_window"]._for_xml_id("construction_project_costing.action_budget_report")
         action["domain"] = [("project_id", "=", self.id)]
-        action["context"] = {"pivot_row_groupby": ["boq_line_id"], "graph_groupbys": ["category", "kind"]}
+        action["context"] = {"pivot_row_groupby": ["category", "boq_line_id"], "graph_groupbys": ["category", "kind"]}
         return action
 
     def action_view_units(self):

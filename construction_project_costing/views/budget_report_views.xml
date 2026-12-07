@@ -7,8 +7,9 @@
             <pivot string="Budget vs actual" disable_linking="False">
                 <field name="project_id" type="row"/>
                 <field name="category" type="row"/>
-                <field name="kind" type="col"/>
-                <field name="amount" type="measure" string="Amount (PKR)"/>
+                <field name="budget_amount" type="measure"/>
+                <field name="actual_amount" type="measure"/>
+                <field name="variance" type="measure"/>
             </pivot>
         </field>
     </record>
