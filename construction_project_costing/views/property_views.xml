@@ -1,0 +1,245 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Units -->
+    <record id="view_property_unit_tree" model="ir.ui.view">
+        <field name="name">construction.property.unit.tree</field>
+        <field name="model">construction.property.unit</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="project_id"/>
+                <field name="name"/>
+                <field name="unit_type"/>
+                <field name="floor"/>
+                <field name="area_sqft"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="price"/>
+                <field name="price_per_sqft" optional="hide"/>
+                <field name="state" widget="badge" decoration-success="state == 'available'" decoration-warning="state == 'booked'" decoration-muted="state == 'sold'"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_property_unit_kanban" model="ir.ui.view">
+        <field name="name">construction.property.unit.kanban</field>
+        <field name="model">construction.property.unit</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" create="1">
+                <field name="state"/>
+                <field name="currency_id"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_global_click">
+                            <strong><field name="name"/></strong> · <field name="unit_type"/>
+                            <div class="text-muted"><field name="project_id"/></div>
+                            <div><field name="area_sqft"/> sq ft · <field name="price" widget="monetary"/></div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_property_unit_form" model="ir.ui.view">
+        <field name="name">construction.property.unit.form</field>
+        <field name="model">construction.property.unit</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name" placeholder="e.g. B-204"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="project_id"/>
+                            <field name="unit_type"/>
+                            <field name="floor"/>
+                        </group>
+                        <group>
+                            <field name="area_sqft"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="price"/>
+                            <field name="price_per_sqft"/>
+                        </group>
+                    </group>
+                    <field name="booking_ids" readonly="1">
+                        <tree>
+                            <field name="name"/>
+                            <field name="customer_id"/>
+                            <field name="booking_date"/>
+                            <field name="state"/>
+                        </tree>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_property_unit" model="ir.actions.act_window">
+        <field name="name">Units</field>
+        <field name="res_model">construction.property.unit</field>
+        <field name="view_mode">kanban,tree,form</field>
+    </record>
+
+    <!-- Bookings -->
+    <record id="view_property_booking_tree" model="ir.ui.view">
+        <field name="name">construction.property.booking.tree</field>
+        <field name="model">construction.property.booking</field>
+        <field name="arch" type="xml">
+            <tree decoration-danger="overdue_count &gt; 0">
+                <field name="name"/>
+                <field name="unit_id"/>
+                <field name="customer_id"/>
+                <field name="booking_date"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="price" sum="Price"/>
+                <field name="amount_paid" sum="Received"/>
+                <field name="amount_due" sum="Balance"/>
+                <field name="overdue_amount" sum="Overdue"/>
+                <field name="overdue_count" optional="hide"/>
+                <field name="state" widget="badge" decoration-success="state == 'completed'" decoration-info="state == 'confirmed'" decoration-muted="state == 'cancelled'"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_property_booking_form" model="ir.ui.view">
+        <field name="name">construction.property.booking.form</field>
+        <field name="model">construction.property.booking</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_confirm" type="object" string="Confirm and create schedule" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_cancel" type="object" string="Cancel booking" invisible="state not in ('draft', 'confirmed')"
+                            confirm="Unpaid instalments will be cancelled and the unit released. Continue?"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,completed"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-danger" role="alert" invisible="overdue_count == 0">
+                        <field name="overdue_count"/> instalment(s) overdue,
+                        <field name="overdue_amount" widget="monetary"/> outstanding.
+                    </div>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="unit_id" readonly="state != 'draft'" domain="[('state', '=', 'available')]"/>
+                            <field name="project_id"/>
+                            <field name="customer_id" readonly="state != 'draft'"/>
+                            <field name="user_id" widget="many2one_avatar_user"/>
+                        </group>
+                        <group>
+                            <field name="booking_date" readonly="state != 'draft'"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="price" readonly="state != 'draft'"/>
+                            <field name="down_payment_pct" readonly="state != 'draft'"/>
+                            <field name="instalment_count" readonly="state != 'draft'"/>
+                            <field name="frequency" readonly="state != 'draft'"/>
+                            <field name="first_due_date" readonly="state != 'draft'" placeholder="One period after booking"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Payment schedule" name="schedule">
+                            <field name="instalment_ids">
+                                <tree editable="bottom" create="0" delete="0"
+                                      decoration-danger="state == 'overdue'" decoration-success="state == 'paid'" decoration-muted="state == 'cancelled'">
+                                    <field name="sequence" column_invisible="True"/>
+                                    <field name="name" readonly="1"/>
+                                    <field name="due_date" readonly="1"/>
+                                    <field name="currency_id" column_invisible="True"/>
+                                    <field name="amount" readonly="1" sum="Total"/>
+                                    <field name="amount_paid" sum="Received" readonly="state in ('paid', 'cancelled')"/>
+                                    <field name="payment_date" readonly="1"/>
+                                    <field name="days_overdue"/>
+                                    <field name="state" widget="badge"/>
+                                    <button name="action_register_payment" type="object" string="Received" icon="fa-check"
+                                            invisible="state not in ('pending', 'overdue')"/>
+                                </tree>
+                            </field>
+                            <group class="oe_subtotal_footer">
+                                <field name="amount_paid"/>
+                                <field name="amount_due"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_property_booking_search" model="ir.ui.view">
+        <field name="name">construction.property.booking.search</field>
+        <field name="model">construction.property.booking</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="customer_id"/>
+                <field name="unit_id"/>
+                <filter name="with_overdue" string="Has overdue" domain="[('overdue_count', '&gt;', 0)]"/>
+                <filter name="live" string="Confirmed" domain="[('state', '=', 'confirmed')]"/>
+                <group expand="0" string="Group by">
+                    <filter name="group_project" string="Project" context="{'group_by': 'project_id'}"/>
+                    <filter name="group_user" string="Salesperson" context="{'group_by': 'user_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_property_booking" model="ir.actions.act_window">
+        <field name="name">Bookings</field>
+        <field name="res_model">construction.property.booking</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <!-- Instalments: the recovery list -->
+    <record id="view_property_instalment_tree" model="ir.ui.view">
+        <field name="name">construction.property.instalment.tree</field>
+        <field name="model">construction.property.instalment</field>
+        <field name="arch" type="xml">
+            <tree create="0" decoration-danger="state == 'overdue'" decoration-success="state == 'paid'">
+                <field name="due_date"/>
+                <field name="booking_id"/>
+                <field name="customer_id"/>
+                <field name="unit_id"/>
+                <field name="name"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="amount" sum="Amount"/>
+                <field name="amount_paid" sum="Received"/>
+                <field name="days_overdue"/>
+                <field name="state" widget="badge"/>
+                <button name="action_register_payment" type="object" string="Received" icon="fa-check"
+                        invisible="state not in ('pending', 'overdue')"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_property_instalment_search" model="ir.ui.view">
+        <field name="name">construction.property.instalment.search</field>
+        <field name="model">construction.property.instalment</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="customer_id"/>
+                <field name="booking_id"/>
+                <field name="project_id"/>
+                <filter name="overdue" string="Overdue" domain="[('state', '=', 'overdue')]"/>
+                <filter name="due_30" string="Due in 30 days"
+                        domain="[('state', '=', 'pending'), ('due_date', '&lt;=', (context_today() + relativedelta(days=30)).strftime('%Y-%m-%d'))]"/>
+                <group expand="0" string="Group by">
+                    <filter name="group_project" string="Project" context="{'group_by': 'project_id'}"/>
+                    <filter name="group_customer" string="Customer" context="{'group_by': 'customer_id'}"/>
+                    <filter name="group_month" string="Due month" context="{'group_by': 'due_date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_property_instalment" model="ir.actions.act_window">
+        <field name="name">Recovery</field>
+        <field name="res_model">construction.property.instalment</field>
+        <field name="view_mode">tree</field>
+        <field name="context">{'search_default_overdue': 1, 'search_default_group_project': 1}</field>
+    </record>
+</odoo>

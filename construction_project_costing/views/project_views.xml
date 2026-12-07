@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_construction_project_tree" model="ir.ui.view">
+        <field name="name">construction.project.tree</field>
+        <field name="model">construction.project</field>
+        <field name="arch" type="xml">
+            <tree decoration-danger="variance &lt; 0" decoration-muted="state == 'done'">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="manager_id" widget="many2one_avatar_user"/>
+                <field name="state" widget="badge" decoration-info="state == 'planning'" decoration-success="state == 'in_progress'" decoration-warning="state == 'on_hold'"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="budget_total" sum="Budget"/>
+                <field name="actual_total" sum="Actual"/>
+                <field name="variance" sum="Variance"/>
+                <field name="consumed_pct" widget="progressbar"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_construction_project_form" model="ir.ui.view">
+        <field name="name">construction.project.form</field>
+        <field name="model">construction.project</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <field name="state" widget="statusbar" options="{'clickable': '1'}" statusbar_visible="planning,in_progress,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_requisitions" type="object" class="oe_stat_button" icon="fa-truck">
+                            <field name="requisition_count" widget="statinfo" string="Requisitions"/>
+                        </button>
+                        <button name="action_view_budget" type="object" class="oe_stat_button" icon="fa-bar-chart">
+                            <div class="o_stat_info"><span class="o_stat_text">Budget vs actual</span></div>
+                        </button>
+                        <button name="action_view_units" type="object" class="oe_stat_button" icon="fa-building">
+                            <field name="unit_count" widget="statinfo" string="Units"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. Canal View Residency, Block B"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="code"/>
+                            <field name="partner_id"/>
+                            <field name="site_address"/>
+                            <field name="date_start"/>
+                            <field name="date_end"/>
+                        </group>
+                        <group>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="budget_total"/>
+                            <field name="actual_total"/>
+                            <field name="variance" decoration-danger="variance &lt; 0"/>
+                            <field name="consumed_pct" widget="progressbar"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Bill of quantities" name="boq">
+                            <field name="boq_line_ids" context="{'default_project_id': id}">
+                                <tree editable="bottom" decoration-danger="variance &lt; 0">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="code"/>
+                                    <field name="name"/>
+                                    <field name="category"/>
+                                    <field name="quantity"/>
+                                    <field name="uom_id"/>
+                                    <field name="currency_id" column_invisible="True"/>
+                                    <field name="rate"/>
+                                    <field name="amount" sum="Budget"/>
+                                    <field name="actual_amount" sum="Actual"/>
+                                    <field name="variance" sum="Variance"/>
+                                    <field name="consumed_pct" widget="progressbar"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Team" name="team">
+                            <group>
+                                <field name="manager_id" widget="many2one_avatar_user"/>
+                                <field name="site_engineer_ids" widget="many2many_tags_avatar"/>
+                                <field name="member_ids" widget="many2many_tags_avatar"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_construction_project_search" model="ir.ui.view">
+        <field name="name">construction.project.search</field>
+        <field name="model">construction.project</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="partner_id"/>
+                <field name="manager_id"/>
+                <filter name="mine" string="My projects" domain="['|', ('manager_id', '=', uid), ('site_engineer_ids', 'in', uid)]"/>
+                <filter name="over_budget" string="Over budget" domain="[('variance', '&lt;', 0)]"/>
+                <separator/>
+                <filter name="active_projects" string="Not done" domain="[('state', '!=', 'done')]"/>
+                <group expand="0" string="Group by">
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_manager" string="Project manager" context="{'group_by': 'manager_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_construction_project" model="ir.actions.act_window">
+        <field name="name">Projects</field>
+        <field name="res_model">construction.project</field>
+        <field name="view_mode">tree,form</field>
+        <field name="context">{'search_default_active_projects': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create a construction project</p>
+            <p>Add its bill of quantities; approved material requisitions count against each line.</p>
+        </field>
+    </record>
+</odoo>

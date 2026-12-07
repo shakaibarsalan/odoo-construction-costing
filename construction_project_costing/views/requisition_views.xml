@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_requisition_tree" model="ir.ui.view">
+        <field name="name">construction.material.requisition.tree</field>
+        <field name="model">construction.material.requisition</field>
+        <field name="arch" type="xml">
+            <tree decoration-muted="state == 'rejected'" decoration-bf="state in ('submitted', 'engineer_approved')">
+                <field name="name"/>
+                <field name="project_id"/>
+                <field name="requested_by" widget="many2one_avatar_user"/>
+                <field name="date_request"/>
+                <field name="date_required"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="amount_total" sum="Total"/>
+                <field name="state" widget="badge" decoration-info="state == 'draft'" decoration-warning="state in ('submitted', 'engineer_approved')" decoration-success="state == 'approved'" decoration-danger="state == 'rejected'"/>
+                <field name="activity_ids" widget="list_activity" optional="show"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_requisition_form" model="ir.ui.view">
+        <field name="name">construction.material.requisition.form</field>
+        <field name="model">construction.material.requisition</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_submit" type="object" string="Submit for approval" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_engineer_approve" type="object" string="Approve (site engineer)" class="btn-primary"
+                            invisible="state != 'submitted'" groups="construction_project_costing.group_construction_engineer"/>
+                    <button name="action_manager_approve" type="object" string="Approve (project manager)" class="btn-primary"
+                            invisible="state != 'engineer_approved'" groups="construction_project_costing.group_construction_manager"/>
+                    <button name="action_reject" type="object" string="Reject"
+                            invisible="state not in ('submitted', 'engineer_approved')" groups="construction_project_costing.group_construction_engineer"/>
+                    <button name="action_reset_draft" type="object" string="Back to draft" invisible="state != 'rejected'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,submitted,engineer_approved,approved"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-warning" role="alert" invisible="not over_budget">
+                        Approving this takes at least one BOQ item over its budget. The project manager can still approve it; the overrun is noted in the history.
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="project_id" readonly="state != 'draft'"/>
+                            <field name="requested_by" readonly="state != 'draft'" widget="many2one_avatar_user"/>
+                            <field name="date_request" readonly="state != 'draft'"/>
+                            <field name="date_required" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="engineer_approver_id" invisible="not engineer_approver_id" widget="many2one_avatar_user"/>
+                            <field name="engineer_approved_on" invisible="not engineer_approved_on"/>
+                            <field name="manager_approver_id" invisible="not manager_approver_id" widget="many2one_avatar_user"/>
+                            <field name="manager_approved_on" invisible="not manager_approved_on"/>
+                            <field name="over_budget" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Materials" name="lines">
+                            <field name="line_ids" readonly="state != 'draft'" context="{'default_requisition_id': id}">
+                                <tree editable="bottom">
+                                    <field name="boq_line_id" domain="[('project_id', '=', parent.project_id)]"/>
+                                    <field name="description"/>
+                                    <field name="quantity"/>
+                                    <field name="uom_id"/>
+                                    <field name="currency_id" column_invisible="True"/>
+                                    <field name="unit_cost"/>
+                                    <field name="subtotal" sum="Total"/>
+                                </tree>
+                            </field>
+                            <group class="oe_subtotal_footer">
+                                <field name="currency_id" invisible="1"/>
+                                <field name="amount_total"/>
+                            </group>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="note" placeholder="Where it goes on site, supplier preference, anything the approvers should know."/>
+                            <group invisible="state not in ('submitted', 'engineer_approved', 'rejected')">
+                                <field name="reject_reason" readonly="state == 'rejected'"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_requisition_search" model="ir.ui.view">
+        <field name="name">construction.material.requisition.search</field>
+        <field name="model">construction.material.requisition</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="project_id"/>
+                <field name="requested_by"/>
+                <filter name="to_approve_engineer" string="Waiting for me (engineer)"
+                        domain="[('state', '=', 'submitted'), ('project_id.site_engineer_ids', 'in', uid)]"/>
+                <filter name="to_approve_manager" string="Waiting for me (manager)"
+                        domain="[('state', '=', 'engineer_approved'), ('project_id.manager_id', '=', uid)]"/>
+                <filter name="mine" string="Raised by me" domain="[('requested_by', '=', uid)]"/>
+                <separator/>
+                <filter name="pending" string="Pending" domain="[('state', 'in', ('submitted', 'engineer_approved'))]"/>
+                <filter name="approved" string="Approved" domain="[('state', '=', 'approved')]"/>
+                <group expand="0" string="Group by">
+                    <filter name="group_project" string="Project" context="{'group_by': 'project_id'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_requisition" model="ir.actions.act_window">
+        <field name="name">Material requisitions</field>
+        <field name="res_model">construction.material.requisition</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Raise a material requisition</p>
+            <p>A site engineer approves it first, then the project manager. Approved amounts count as actual cost.</p>
+        </field>
+    </record>
+</odoo>

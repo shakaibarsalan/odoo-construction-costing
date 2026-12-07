@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_budget_report_pivot" model="ir.ui.view">
+        <field name="name">construction.budget.report.pivot</field>
+        <field name="model">construction.budget.report</field>
+        <field name="arch" type="xml">
+            <pivot string="Budget vs actual" disable_linking="False">
+                <field name="project_id" type="row"/>
+                <field name="category" type="row"/>
+                <field name="kind" type="col"/>
+                <field name="amount" type="measure" string="Amount (PKR)"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_budget_report_graph" model="ir.ui.view">
+        <field name="name">construction.budget.report.graph</field>
+        <field name="model">construction.budget.report</field>
+        <field name="arch" type="xml">
+            <graph string="Budget vs actual" type="bar" sample="1">
+                <field name="project_id"/>
+                <field name="kind"/>
+                <field name="amount" type="measure" string="Amount (PKR)"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_budget_report_search" model="ir.ui.view">
+        <field name="name">construction.budget.report.search</field>
+        <field name="model">construction.budget.report</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="project_id"/>
+                <field name="boq_line_id"/>
+                <filter name="budget" string="Budget" domain="[('kind', '=', 'budget')]"/>
+                <filter name="actual" string="Actual" domain="[('kind', '=', 'actual')]"/>
+                <group expand="0" string="Group by">
+                    <filter name="group_project" string="Project" context="{'group_by': 'project_id'}"/>
+                    <filter name="group_category" string="Category" context="{'group_by': 'category'}"/>
+                    <filter name="group_kind" string="Budget or actual" context="{'group_by': 'kind'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_budget_report" model="ir.actions.act_window">
+        <field name="name">Budget vs actual</field>
+        <field name="res_model">construction.budget.report</field>
+        <field name="view_mode">graph,pivot</field>
+    </record>
+</odoo>

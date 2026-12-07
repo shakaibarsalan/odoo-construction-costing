@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_construction_root" name="Construction" sequence="40"
+              web_icon="construction_project_costing,static/description/icon.png"
+              groups="group_construction_user,group_property_sales"/>
+
+    <menuitem id="menu_construction_projects" name="Projects" parent="menu_construction_root" sequence="10"
+              groups="group_construction_user"/>
+    <menuitem id="menu_construction_project" name="Projects" parent="menu_construction_projects"
+              action="action_construction_project" sequence="10"/>
+    <menuitem id="menu_construction_requisition" name="Material requisitions" parent="menu_construction_projects"
+              action="action_requisition" sequence="20"/>
+
+    <menuitem id="menu_real_estate" name="Real estate" parent="menu_construction_root" sequence="20"
+              groups="group_property_sales"/>
+    <menuitem id="menu_property_unit" name="Units" parent="menu_real_estate" action="action_property_unit" sequence="10"/>
+    <menuitem id="menu_property_booking" name="Bookings" parent="menu_real_estate" action="action_property_booking" sequence="20"/>
+    <menuitem id="menu_property_instalment" name="Recovery" parent="menu_real_estate" action="action_property_instalment" sequence="30"/>
+
+    <menuitem id="menu_construction_reporting" name="Reporting" parent="menu_construction_root" sequence="90"
+              groups="group_construction_user"/>
+    <menuitem id="menu_budget_report" name="Budget vs actual" parent="menu_construction_reporting"
+              action="action_budget_report" sequence="10"/>
+</odoo>
