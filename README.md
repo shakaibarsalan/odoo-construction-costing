@@ -29,6 +29,8 @@ A requisition moves from draft, to waiting for the site engineer, to waiting for
 
 ![A requisition after the site engineer's approval, waiting for the project manager](docs/images/requisition-engineer-approved.jpg)
 
+![Its history: who approved, the status change, and the activity now waiting for the project manager](docs/images/requisition-chatter.jpg)
+
 ## Budget vs actual
 
 ![Budget and actual side by side per project](docs/images/budget-graph.jpg)
